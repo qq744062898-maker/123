@@ -720,7 +720,7 @@ input[type=file] { display: none; }
       </div>
       <div class="field-group">
         <label>API Token</label>
-        <input type="password" id="apiToken" placeholder="app-xxxxxxxxxxxxxxxx">
+        <input type="password" id="apiToken" placeholder="app-xxxxxxxxxxxxxxxx" value="app-OVmKX2XAyhF1FDVCPgeafkjU">
       </div>
     </div>
 
@@ -902,14 +902,14 @@ async function startAnalysis() {
     const t = sheetToText(sheetData[name]);
     if (name.includes('招聘')) recruitText = t;
     else if (name.includes('离职')) resignText = t;
-    else if (name.includes('人效')) effText = t;
+    else if (name.includes('人效') || name.includes('人力') || name.includes('效率')) effText = t;
   });
 
-  // 如果没找到对应sheet，用所有数据
-  if (!recruitText && !resignText && !effText) {
-    const allText = sheetNames.map(n => `## ${n}\n${sheetToText(sheetData[n])}`).join('\n\n');
-    recruitText = resignText = effText = allText;
-  }
+  // 合并所有sheet数据作为兜底
+  const allText = sheetNames.map(n => `## ${n}\n${sheetToText(sheetData[n])}`).join('\n\n');
+  if (!recruitText) recruitText = allText;
+  if (!resignText) resignText = allText;
+  if (!effText) effText = allText;
 
   // Stage 1-3: 并行更新状态（实际是单次API调用）
   setStage(1, 'running', '分析中...');
