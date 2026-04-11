@@ -8,23 +8,14 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#f0f2f5;
-  --surface:#fff;
-  --border:rgba(0,0,0,0.08);
-  --text:#1a1a1a;
-  --text2:#6b7280;
-  --text3:#9ca3af;
-  --accent:#2563eb;
-  --accent-dark:#1d4ed8;
-  --accent-light:#eff6ff;
-  --bot-bg:#f3f4f6;
-  --user-bg:#2563eb;
-  --font:'Noto Sans SC',sans-serif;
-  --mono:'DM Mono',monospace;
+  --bg:#f0f2f5;--surface:#fff;--border:rgba(0,0,0,0.08);
+  --text:#1a1a1a;--text2:#6b7280;--text3:#9ca3af;
+  --accent:#2563eb;--accent-dark:#1d4ed8;--accent-light:#eff6ff;
+  --bot-bg:#f3f4f6;--user-bg:#2563eb;
+  --font:'Noto Sans SC',sans-serif;--mono:'DM Mono',monospace;
 }
 body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-/* Header */
 .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
 .bot-info{display:flex;align-items:center;gap:12px}
 .bot-avatar{width:38px;height:38px;background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0}
@@ -35,38 +26,33 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
 .config-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--text2);cursor:pointer;font-family:var(--font);transition:all 0.2s}
 .config-btn:hover{border-color:var(--accent);color:var(--accent)}
 
-/* Config panel */
 .config-panel{display:none;background:var(--surface);border-bottom:1px solid var(--border);padding:12px 20px;flex-shrink:0}
-.config-panel.open{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.config-panel.open{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.config-field{display:flex;flex-direction:column;gap:4px}
+.config-label{font-size:11px;color:var(--text3);font-family:var(--mono)}
 .config-panel input{background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:12px;padding:8px 12px;outline:none;transition:border-color 0.2s}
 .config-panel input:focus{border-color:var(--accent)}
 .config-panel input[type="password"]{width:300px}
 .config-panel input[type="text"]{width:200px}
-.config-panel label{font-size:11px;color:var(--text3);font-family:var(--mono)}
-.config-field{display:flex;flex-direction:column;gap:4px}
-.btn-save{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-family:var(--font);cursor:pointer;font-weight:500}
+.btn-save{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:12px;font-family:var(--font);cursor:pointer;font-weight:500;height:36px}
 .btn-save:hover{background:var(--accent-dark)}
 
-/* Layout */
 .main{display:flex;flex:1;overflow:hidden}
 
-/* Sidebar */
-.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
-.sidebar-header{padding:16px;border-bottom:1px solid var(--border)}
-.sidebar-title{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px}
-.quick-btn{display:block;width:100%;text-align:left;background:none;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text2);cursor:pointer;font-family:var(--font);margin-bottom:6px;transition:all 0.2s;line-height:1.4}
+.sidebar{width:210px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-header{padding:14px}
+.sidebar-title{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px}
+.quick-btn{display:block;width:100%;text-align:left;background:none;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text2);cursor:pointer;font-family:var(--font);margin-bottom:5px;transition:all 0.2s;line-height:1.4}
 .quick-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
-.sidebar-section{padding:12px 16px;border-bottom:1px solid var(--border)}
+.sidebar-section{padding:10px 14px;border-top:1px solid var(--border)}
 .topic-tag{display:inline-block;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11px;color:var(--text2);margin:3px 2px;cursor:pointer;transition:all 0.2s}
 .topic-tag:hover{border-color:var(--accent);color:var(--accent)}
-.sidebar-tip{padding:12px 16px;margin-top:auto}
-.tip-box{background:var(--accent-light);border-radius:8px;padding:10px 12px;font-size:11px;color:#1e40af;line-height:1.5}
+.sidebar-tip{padding:12px 14px;margin-top:auto;border-top:1px solid var(--border)}
+.tip-box{background:var(--accent-light);border-radius:8px;padding:10px 12px;font-size:11px;color:#1e40af;line-height:1.6}
 
-/* Chat area */
 .chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
-.messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
 .messages::-webkit-scrollbar{width:4px}
-.messages::-webkit-scrollbar-track{background:transparent}
 .messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
 
 .msg{display:flex;gap:10px;max-width:80%}
@@ -79,11 +65,9 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
 .msg.user .msg-bubble{background:var(--user-bg);color:#fff;border-bottom-right-radius:4px}
 .msg-time{font-size:10px;color:var(--text3);margin-top:4px;font-family:var(--mono)}
 .msg.user .msg-time{text-align:right}
-
 .msg-bubble ul,.msg-bubble ol{padding-left:18px;margin:4px 0}
 .msg-bubble li{margin:2px 0}
 .msg-bubble strong{font-weight:600}
-.msg-bubble p{margin:4px 0}
 
 .typing{display:flex;gap:4px;padding:12px 14px;background:var(--bot-bg);border-radius:14px;border-bottom-left-radius:4px}
 .typing span{width:7px;height:7px;background:var(--text3);border-radius:50%;animation:bounce 1.2s infinite}
@@ -91,8 +75,7 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
 .typing span:nth-child(3){animation-delay:0.4s}
 @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
 
-/* Welcome */
-.welcome{text-align:center;padding:32px 20px;color:var(--text2)}
+.welcome{text-align:center;padding:40px 20px;color:var(--text2)}
 .welcome-icon{width:64px;height:64px;background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px}
 .welcome-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:8px}
 .welcome-sub{font-size:13px;line-height:1.6;margin-bottom:20px}
@@ -100,7 +83,6 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
 .chip{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:7px 14px;font-size:12px;color:var(--text2);cursor:pointer;transition:all 0.2s}
 .chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
 
-/* Input area */
 .input-area{background:var(--surface);border-top:1px solid var(--border);padding:14px 20px;flex-shrink:0}
 .input-wrap{display:flex;gap:10px;align-items:flex-end;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:8px 12px;transition:border-color 0.2s}
 .input-wrap:focus-within{border-color:var(--accent)}
@@ -118,7 +100,7 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
 
 <div class="topbar">
   <div class="bot-info">
-    <div class="bot-avatar">⭐</div>
+    <div class="bot-avatar">&#11088;</div>
     <div>
       <div class="bot-name">小星 · 新员工智能助手</div>
       <div class="bot-status">在线服务中</div>
@@ -126,20 +108,20 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
   </div>
   <div style="display:flex;align-items:center;gap:12px">
     <span class="company-name">星辰科技有限公司</span>
-    <button class="config-btn" onclick="toggleConfig()">⚙ 配置</button>
+    <button class="config-btn" id="configToggle">&#9881; 配置</button>
   </div>
 </div>
 
 <div class="config-panel" id="configPanel">
   <div class="config-field">
-    <label>API Token</label>
+    <label class="config-label">API Token</label>
     <input type="password" id="apiToken" placeholder="pat_xxxxxxxxxxxxxxxx"/>
   </div>
   <div class="config-field">
-    <label>Bot ID</label>
+    <label class="config-label">Bot ID</label>
     <input type="text" id="botId" value="7627455125824864297"/>
   </div>
-  <button class="btn-save" onclick="saveConfig()">保存</button>
+  <button class="btn-save" id="saveBtn">保存</button>
   <span style="font-size:11px;color:var(--text3);font-family:var(--mono)">Token 仅存储在本地浏览器</span>
 </div>
 
@@ -147,27 +129,27 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
   <div class="sidebar">
     <div class="sidebar-header">
       <div class="sidebar-title">快速提问</div>
-      <button class="quick-btn" onclick="sendQuick('入职第一天需要携带哪些材料？')">📋 入职材料清单</button>
-      <button class="quick-btn" onclick="sendQuick('试用期多长时间？工资怎么算？')">⏱ 试用期说明</button>
-      <button class="quick-btn" onclick="sendQuick('薪资什么时候发放？')">💰 发薪日期</button>
-      <button class="quick-btn" onclick="sendQuick('年假有几天？怎么申请？')">🌴 年假制度</button>
-      <button class="quick-btn" onclick="sendQuick('迟到了会怎么处理？')">⏰ 考勤规定</button>
-      <button class="quick-btn" onclick="sendQuick('报销流程是什么？')">🧾 报销流程</button>
+      <button class="quick-btn" data-q="入职第一天需要携带哪些材料？">&#128203; 入职材料清单</button>
+      <button class="quick-btn" data-q="试用期多长时间？工资怎么算？">&#8987; 试用期说明</button>
+      <button class="quick-btn" data-q="薪资什么时候发放？">&#128176; 发薪日期</button>
+      <button class="quick-btn" data-q="年假有几天？怎么申请？">&#127804; 年假制度</button>
+      <button class="quick-btn" data-q="迟到了会怎么处理？">&#9200; 考勤规定</button>
+      <button class="quick-btn" data-q="报销流程是什么？">&#129534; 报销流程</button>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-title">话题分类</div>
-      <span class="topic-tag" onclick="sendQuick('入职流程有哪些步骤？')">入职流程</span>
-      <span class="topic-tag" onclick="sendQuick('公司有哪些福利待遇？')">薪资福利</span>
-      <span class="topic-tag" onclick="sendQuick('各类假期有哪些规定？')">请假制度</span>
-      <span class="topic-tag" onclick="sendQuick('公司的考勤制度是什么？')">考勤规章</span>
-      <span class="topic-tag" onclick="sendQuick('公司有哪些保密要求？')">保密制度</span>
-      <span class="topic-tag" onclick="sendQuick('违反公司规定会怎么处理？')">违规处理</span>
+      <span class="topic-tag" data-q="入职流程有哪些步骤？">入职流程</span>
+      <span class="topic-tag" data-q="公司有哪些福利待遇？">薪资福利</span>
+      <span class="topic-tag" data-q="各类假期有哪些规定？">请假制度</span>
+      <span class="topic-tag" data-q="公司的考勤制度是什么？">考勤规章</span>
+      <span class="topic-tag" data-q="公司有哪些保密要求？">保密制度</span>
+      <span class="topic-tag" data-q="违反公司规定会怎么处理？">违规处理</span>
     </div>
     <div class="sidebar-tip">
       <div class="tip-box">
-        💡 如有手册中未涉及的问题，请联系 HR<br>
-        <strong><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4c243e0c3425222b2f2429226138292f24622f2321">[email&#160;protected]</a></strong><br>
-        内线：8888
+        &#128161; 手册未涉及的问题请联系 HR<br>
+        <strong>内线：8888</strong><br>
+        工作日 9:00-18:00
       </div>
     </div>
   </div>
@@ -175,28 +157,24 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
   <div class="chat-area">
     <div class="messages" id="messages">
       <div class="welcome" id="welcome">
-        <div class="welcome-icon">⭐</div>
+        <div class="welcome-icon">&#11088;</div>
         <div class="welcome-title">你好！我是小星</div>
         <div class="welcome-sub">星辰科技的新员工智能助手，专门帮你解答<br>入职流程、薪资福利、请假制度、公司规章等问题</div>
         <div class="welcome-chips">
-          <span class="chip" onclick="sendQuick('入职第一天需要带什么？')">入职第一天需要带什么？</span>
-          <span class="chip" onclick="sendQuick('试用期工资是多少？')">试用期工资是多少？</span>
-          <span class="chip" onclick="sendQuick('病假怎么请？')">病假怎么请？</span>
-          <span class="chip" onclick="sendQuick('公司有哪些福利？')">公司有哪些福利？</span>
+          <span class="chip" data-q="入职第一天需要带什么？">入职第一天需要带什么？</span>
+          <span class="chip" data-q="试用期工资是多少？">试用期工资是多少？</span>
+          <span class="chip" data-q="病假怎么请？">病假怎么请？</span>
+          <span class="chip" data-q="公司有哪些福利？">公司有哪些福利？</span>
         </div>
       </div>
     </div>
-
     <div style="padding:0 20px">
       <div class="error-toast" id="errorToast"></div>
     </div>
-
     <div class="input-area">
       <div class="input-wrap">
-        <textarea class="msg-input" id="msgInput" placeholder="问我任何入职相关的问题..." rows="1"
-          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"
-          oninput="autoResize(this)"></textarea>
-        <button class="send-btn" id="sendBtn" onclick="sendMsg()">
+        <textarea class="msg-input" id="msgInput" placeholder="问我任何入职相关的问题..." rows="1"></textarea>
+        <button class="send-btn" id="sendBtn">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M14 8L2 2l2 6-2 6 12-6z" fill="#fff"/>
           </svg>
@@ -207,176 +185,166 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
   </div>
 </div>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
-let conversationId = null;
-let isLoading = false;
+<script>
+(function(){
+  var conversationId = null;
+  var isLoading = false;
 
-// Load saved config
-window.addEventListener('load', () => {
-  const saved = localStorage.getItem('xingchen_token');
-  if (saved) document.getElementById('apiToken').value = saved;
-});
+  function init(){
+    var saved = localStorage.getItem('xingchen_token');
+    if(saved) document.getElementById('apiToken').value = saved;
 
-function toggleConfig() {
-  const panel = document.getElementById('configPanel');
-  panel.classList.toggle('open');
-}
-
-function saveConfig() {
-  const token = document.getElementById('apiToken').value.trim();
-  if (token) localStorage.setItem('xingchen_token', token);
-  document.getElementById('configPanel').classList.remove('open');
-}
-
-function autoResize(el) {
-  el.style.height = 'auto';
-  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
-}
-
-function getToken() {
-  return document.getElementById('apiToken').value.trim() || localStorage.getItem('xingchen_token') || '';
-}
-
-function getBotId() {
-  return document.getElementById('botId').value.trim();
-}
-
-function showError(msg) {
-  const el = document.getElementById('errorToast');
-  el.textContent = msg;
-  el.style.display = 'block';
-  setTimeout(() => el.style.display = 'none', 4000);
-}
-
-function addMsg(role, content) {
-  const welcome = document.getElementById('welcome');
-  if (welcome) welcome.remove();
-
-  const messages = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.className = `msg ${role}`;
-
-  const now = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-  const avatar = role === 'bot' ? '⭐' : '👤';
-
-  div.innerHTML = `
-    <div class="msg-avatar">${avatar}</div>
-    <div>
-      <div class="msg-bubble">${formatMsg(content)}</div>
-      <div class="msg-time">${now}</div>
-    </div>
-  `;
-  messages.appendChild(div);
-  messages.scrollTop = messages.scrollHeight;
-  return div;
-}
-
-function addTyping() {
-  const welcome = document.getElementById('welcome');
-  if (welcome) welcome.remove();
-
-  const messages = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.className = 'msg bot';
-  div.id = 'typing';
-  div.innerHTML = `
-    <div class="msg-avatar">⭐</div>
-    <div class="typing"><span></span><span></span><span></span></div>
-  `;
-  messages.appendChild(div);
-  messages.scrollTop = messages.scrollHeight;
-}
-
-function removeTyping() {
-  const el = document.getElementById('typing');
-  if (el) el.remove();
-}
-
-function formatMsg(text) {
-  return text
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
-    .replace(/^#{1,3}\s+(.+)$/gm,'<strong>$1</strong>')
-    .replace(/^[-•]\s+(.+)$/gm,'<li>$1</li>')
-    .replace(/(<li>.*<\/li>)/gs,'<ul>$1</ul>')
-    .replace(/^\d+\.\s+(.+)$/gm,'<li>$1</li>')
-    .replace(/\n/g,'<br>');
-}
-
-async function sendMsg() {
-  const input = document.getElementById('msgInput');
-  const text = input.value.trim();
-  if (!text || isLoading) return;
-
-  const token = getToken();
-  if (!token) {
-    showError('请先点击右上角「配置」填写 API Token');
-    toggleConfig();
-    return;
-  }
-
-  input.value = '';
-  input.style.height = 'auto';
-  addMsg('user', text);
-  addTyping();
-  isLoading = true;
-  document.getElementById('sendBtn').disabled = true;
-
-  try {
-    const body = {
-      bot_id: getBotId(),
-      user_id: 'user_' + Math.random().toString(36).slice(2, 8),
-      stream: false,
-      auto_save_history: true,
-      additional_messages: [{ role: 'user', content: text, content_type: 'text' }]
-    };
-    if (conversationId) body.conversation_id = conversationId;
-
-    const res = await fetch('https://api.coze.cn/v3/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify(body)
+    document.getElementById('configToggle').addEventListener('click', function(){
+      var p = document.getElementById('configPanel');
+      p.classList.toggle('open');
     });
 
-    const json = await res.json();
-    if (json.code !== 0) throw new Error(json.msg || '请求失败');
+    document.getElementById('saveBtn').addEventListener('click', function(){
+      var t = document.getElementById('apiToken').value.trim();
+      if(t) localStorage.setItem('xingchen_token', t);
+      document.getElementById('configPanel').classList.remove('open');
+    });
 
-    conversationId = json.data?.conversation_id;
-    const chatId = json.data?.id;
+    document.getElementById('sendBtn').addEventListener('click', sendMsg);
 
-    // Poll for chat completion first
-    let reply = '';
-    for (let i = 0; i < 40; i++) {
-      await new Promise(r => setTimeout(r, 1000));
+    document.getElementById('msgInput').addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
+    });
 
-      // Check chat status
-      const statusRes = await fetch(`https://api.coze.cn/v3/chat/retrieve?conversation_id=${conversationId}&chat_id=${chatId}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+    document.getElementById('msgInput').addEventListener('input', function(){
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+    });
+
+    document.querySelectorAll('.quick-btn, .topic-tag, .chip').forEach(function(el){
+      el.addEventListener('click', function(){
+        sendQuick(this.getAttribute('data-q'));
       });
-      const statusJson = await statusRes.json();
-      const status = statusJson.data?.status;
+    });
+  }
 
-      if (status === 'completed' || status === 'failed') {
-        // Get messages
-        const pollRes = await fetch(`https://api.coze.cn/v3/chat/message/list?conversation_id=${conversationId}&chat_id=${chatId}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const pollJson = await pollRes.json();
-        if (pollJson.code === 0) {
-          const msgs = pollJson.data || [];
-          // Try answer type first, then any assistant message
-          const answer = msgs.find(m => m.role === 'assistant' && m.type === 'answer')
-            || msgs.find(m => m.role === 'assistant' && m.content && m.content.length > 5);
-          if (answer) reply = answer.content;
-        }
-        break;
-      }
+  function getToken(){ return document.getElementById('apiToken').value.trim() || localStorage.getItem('xingchen_token') || ''; }
+  function getBotId(){ return document.getElementById('botId').value.trim(); }
+
+  function showError(msg){
+    var el = document.getElementById('errorToast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(function(){ el.style.display = 'none'; }, 5000);
+  }
+
+  function addMsg(role, content){
+    var w = document.getElementById('welcome');
+    if(w) w.remove();
+    var msgs = document.getElementById('messages');
+    var div = document.createElement('div');
+    div.className = 'msg ' + role;
+    var now = new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    var avatar = role === 'bot' ? '&#11088;' : '&#128100;';
+    div.innerHTML = '<div class="msg-avatar">' + avatar + '</div><div><div class="msg-bubble">' + fmt(content) + '</div><div class="msg-time">' + now + '</div></div>';
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function addTyping(){
+    var w = document.getElementById('welcome');
+    if(w) w.remove();
+    var msgs = document.getElementById('messages');
+    var div = document.createElement('div');
+    div.className = 'msg bot'; div.id = 'typing';
+    div.innerHTML = '<div class="msg-avatar">&#11088;</div><div class="typing"><span></span><span></span><span></span></div>';
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function removeTyping(){ var el = document.getElementById('typing'); if(el) el.remove(); }
+
+  function fmt(text){
+    return text
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+      .replace(/^#{1,3}\s+(.+)$/gm,'<strong>$1</strong>')
+      .replace(/^[-•]\s+(.+)$/gm,'<li>$1</li>')
+      .replace(/\n/g,'<br>');
+  }
+
+  async function sendMsg(){
+    var input = document.getElementById('msgInput');
+    var text = input.value.trim();
+    if(!text || isLoading) return;
+    var token = getToken();
+    if(!token){
+      showError('请先点击右上角「配置」填写 API Token');
+      document.getElementById('configPanel').classList.add('open');
+      return;
     }
+    input.value = ''; input.style.height = 'auto';
+    addMsg('user', text);
+    addTyping();
+    isLoading = true;
+    document.getElementById('sendBtn').disabled = true;
 
-    removeTyping();
-    if (reply) addMsg('bot', reply);
-    else addMsg('bot', '抱歉，暂时没有获取到回复，请稍后重试。');
+    try {
+      var body = {
+        bot_id: getBotId(),
+        user_id: 'user_' + Math.random().toString(36).slice(2,8),
+        stream: false,
+        auto_save_history: true,
+        additional_messages: [{role:'user', content:text, content_type:'text'}]
+      };
+      if(conversationId) body.conversation_id = conversationId;
 
-  } catch(err) {
-    removeTyping();
-    showError('错误：' + err.
+      var res = await fetch('https://api.coze.cn/v3/chat', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','Authorization':'Bearer '+token},
+        body: JSON.stringify(body)
+      });
+      var json = await res.json();
+      if(json.code !== 0) throw new Error(json.msg || '请求失败，code:'+json.code);
+
+      conversationId = json.data && json.data.conversation_id;
+      var chatId = json.data && json.data.id;
+
+      var reply = '';
+      for(var i=0; i<40; i++){
+        await new Promise(function(r){ setTimeout(r, 1000); });
+        var sr = await fetch('https://api.coze.cn/v3/chat/retrieve?conversation_id='+conversationId+'&chat_id='+chatId, {
+          headers: {'Authorization':'Bearer '+token}
+        });
+        var sj = await sr.json();
+        var status = sj.data && sj.data.status;
+        if(status === 'completed' || status === 'failed'){
+          var pr = await fetch('https://api.coze.cn/v3/chat/message/list?conversation_id='+conversationId+'&chat_id='+chatId, {
+            headers: {'Authorization':'Bearer '+token}
+          });
+          var pj = await pr.json();
+          if(pj.code === 0){
+            var msgs2 = pj.data || [];
+            var ans = msgs2.find(function(m){ return m.role==='assistant' && m.type==='answer'; })
+              || msgs2.find(function(m){ return m.role==='assistant' && m.content && m.content.length > 5; });
+            if(ans) reply = ans.content;
+          }
+          break;
+        }
+      }
+      removeTyping();
+      addMsg('bot', reply || '抱歉，暂时无法获取回复，请稍后重试。');
+    } catch(err){
+      removeTyping();
+      showError('错误：' + err.message);
+    } finally {
+      isLoading = false;
+      document.getElementById('sendBtn').disabled = false;
+    }
+  }
+
+  function sendQuick(text){
+    document.getElementById('msgInput').value = text;
+    sendMsg();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
