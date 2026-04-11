@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陆熙阳 · AI工具开发者 & 运营专家</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0e;
+  --surface:#141416;
+  --surface2:#1c1c20;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.12);
+  --text:#f2efe8;
+  --text2:#8a8780;
+  --text3:#4a4840;
+  --accent:#e8b84b;
+  --accent2:#c49830;
+  --green:#4ade80;
+  --blue:#60a5fa;
+  --red:#f87171;
+  --font-display:'Syne',sans-serif;
+  --font-serif:'Noto Serif SC',serif;
+  --font-mono:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-serif);overflow-x:hidden}
+
+/* Noise overlay */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.03;pointer-events:none;z-index:999
+}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 8vw;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 40%,rgba(232,184,75,0.06) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 20% 80%,rgba(96,165,250,0.04) 0%,transparent 50%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+.hero-tag{font-family:var(--font-mono);font-size:11px;color:var(--accent);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:24px;display:flex;align-items:center;gap:10px;opacity:0;animation:fadeUp 0.6s ease forwards 0.2s}
+.hero-tag::before{content:'';width:32px;height:1px;background:var(--accent)}
+.hero-name{font-family:var(--font-display);font-size:clamp(52px,9vw,120px);font-weight:800;line-height:0.9;letter-spacing:-0.02em;margin-bottom:16px;opacity:0;animation:fadeUp 0.7s ease forwards 0.35s}
+.hero-name span{color:var(--accent)}
+.hero-sub{font-family:var(--font-display);font-size:clamp(18px,3vw,36px);font-weight:400;color:var(--text2);margin-bottom:32px;opacity:0;animation:fadeUp 0.7s ease forwards 0.5s}
+.hero-desc{max-width:520px;font-size:15px;line-height:1.9;color:var(--text2);margin-bottom:48px;opacity:0;animation:fadeUp 0.7s ease forwards 0.65s}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fadeUp 0.7s ease forwards 0.8s}
+.btn-primary{background:var(--accent);color:#0c0c0e;border:none;border-radius:8px;font-family:var(--font-display);font-size:13px;font-weight:700;padding:13px 24px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;letter-spacing:0.04em;transition:all 0.2s}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2);border-radius:8px;font-family:var(--font-display);font-size:13px;font-weight:700;padding:13px 24px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;letter-spacing:0.04em;transition:all 0.2s}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.hero-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeIn 1s ease forwards 1.2s}
+.hero-scroll span{font-family:var(--font-mono);font-size:10px;color:var(--text3);letter-spacing:0.1em}
+.scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,var(--text3),transparent);animation:scrollDown 1.5s ease infinite}
+@keyframes scrollDown{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* Stats bar */
+.stats-bar{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:32px 8vw;display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.stat-item{padding:0 40px;border-right:1px solid var(--border);text-align:center}
+.stat-item:first-child{padding-left:0;text-align:left}
+.stat-item:last-child{border-right:none;text-align:right}
+.stat-num{font-family:var(--font-display);font-size:40px;font-weight:800;color:var(--accent);line-height:1;margin-bottom:6px}
+.stat-label{font-family:var(--font-mono);font-size:11px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase}
+
+/* Section */
+.section{padding:100px 8vw}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:60px}
+.section-num{font-family:var(--font-mono);font-size:11px;color:var(--accent);letter-spacing:0.15em;margin-bottom:10px}
+.section-title{font-family:var(--font-display);font-size:clamp(32px,5vw,56px);font-weight:800;line-height:1;letter-spacing:-0.02em}
+.section-line{flex:1;height:1px;background:var(--border);margin:0 40px 10px}
+
+/* Projects grid */
+.projects-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.project-card{background:var(--surface);padding:48px;position:relative;overflow:hidden;cursor:pointer;text-decoration:none;display:block;transition:background 0.3s}
+.project-card:hover{background:var(--surface2)}
+.project-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 0.3s ease}
+.project-card:hover::after{transform:scaleX(1)}
+.project-card.featured{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.project-num{font-family:var(--font-mono);font-size:11px;color:var(--text3);letter-spacing:0.12em;margin-bottom:20px}
+.project-tag{display:inline-block;background:rgba(232,184,75,0.1);border:1px solid rgba(232,184,75,0.2);color:var(--accent);font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;padding:4px 10px;border-radius:4px;margin-bottom:14px}
+.project-title{font-family:var(--font-display);font-size:clamp(20px,2.5vw,30px);font-weight:700;margin-bottom:14px;line-height:1.2}
+.project-desc{font-size:13px;line-height:1.8;color:var(--text2);margin-bottom:24px}
+.project-stack{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:28px}
+.stack-tag{background:var(--surface2);border:1px solid var(--border);font-family:var(--font-mono);font-size:10px;color:var(--text2);padding:3px 9px;border-radius:4px}
+.project-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.metric-item{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:12px;text-align:center}
+.metric-val{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--accent);line-height:1}
+.metric-label{font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:0.06em;margin-top:4px}
+.project-link{font-family:var(--font-mono);font-size:11px;color:var(--accent);letter-spacing:0.08em;display:inline-flex;align-items:center;gap:6px;transition:gap 0.2s}
+.project-card:hover .project-link{gap:10px}
+.project-visual{background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;position:relative}
+.project-visual-inner{width:100%;height:100%;display:flex;flex-direction:column;padding:20px;gap:10px}
+.mock-bar{height:8px;border-radius:4px;background:var(--border2)}
+.mock-bar.accent{background:rgba(232,184,75,0.3);width:60%}
+.mock-bar.short{width:40%}
+.mock-bar.mid{width:75%}
+.mock-chart{display:flex;align-items:flex-end;gap:6px;height:60px;margin-top:auto}
+.mock-col{flex:1;border-radius:3px 3px 0 0;background:rgba(96,165,250,0.2)}
+.mock-col.a1{height:90%;background:rgba(96,165,250,0.4)}
+.mock-col.a2{height:60%;background:rgba(74,222,128,0.3)}
+.mock-col.a3{height:75%;background:rgba(232,184,75,0.3)}
+.mock-col.a4{height:40%}
+.mock-col.a5{height:85%;background:rgba(96,165,250,0.35)}
+.mock-donut{width:60px;height:60px;border-radius:50%;background:conic-gradient(rgba(96,165,250,0.5) 0deg 216deg,rgba(74,222,128,0.4) 216deg 270deg,rgba(232,184,75,0.4) 270deg 360deg);margin-left:auto;position:relative}
+.mock-donut::after{content:'';position:absolute;inset:15px;background:var(--bg);border-radius:50%}
+
+/* Chat mock */
+.chat-mock{display:flex;flex-direction:column;gap:8px;padding:20px;height:100%;justify-content:center}
+.chat-msg{max-width:75%;padding:8px 12px;border-radius:10px;font-size:10px;line-height:1.5;color:var(--text2)}
+.chat-msg.bot{background:var(--surface2);border-bottom-left-radius:3px;align-self:flex-start}
+.chat-msg.user{background:rgba(96,165,250,0.2);border-bottom-right-radius:3px;align-self:flex-end;color:var(--blue)}
+
+/* Skills */
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.skill-card{background:var(--surface);padding:36px;transition:background 0.2s}
+.skill-card:hover{background:var(--surface2)}
+.skill-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:20px}
+.skill-icon.ops{background:rgba(232,184,75,0.1)}
+.skill-icon.dev{background:rgba(96,165,250,0.1)}
+.skill-icon.ai{background:rgba(74,222,128,0.1)}
+.skill-name{font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:12px}
+.skill-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.skill-list li{font-family:var(--font-mono);font-size:11px;color:var(--text2);display:flex;align-items:center;gap:8px}
+.skill-list li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--text3);flex-shrink:0}
+
+/* Experience */
+.exp-list{display:flex;flex-direction:column;gap:0}
+.exp-item{border-top:1px solid var(--border);padding:36px 0;display:grid;grid-template-columns:200px 1fr;gap:40px}
+.exp-period{font-family:var(--font-mono);font-size:11px;color:var(--text3);letter-spacing:0.06em;padding-top:4px}
+.exp-role{font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:4px}
+.exp-company{font-family:var(--font-mono);font-size:12px;color:var(--accent);margin-bottom:14px}
+.exp-desc{font-size:13px;line-height:1.8;color:var(--text2);margin-bottom:16px}
+.exp-tags{display:flex;flex-wrap:wrap;gap:6px}
+.exp-tag{background:var(--surface);border:1px solid var(--border);font-family:var(--font-mono);font-size:10px;color:var(--text2);padding:3px 9px;border-radius:4px}
+
+/* CTA */
+.cta{padding:100px 8vw;text-align:center;position:relative;overflow:hidden}
+.cta-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(232,184,75,0.05) 0%,transparent 70%);pointer-events:none}
+.cta-title{font-family:var(--font-display);font-size:clamp(36px,6vw,80px);font-weight:800;line-height:1;letter-spacing:-0.02em;margin-bottom:20px}
+.cta-title span{color:var(--accent)}
+.cta-sub{font-size:15px;color:var(--text2);margin-bottom:48px;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.7}
+.cta-links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:32px 8vw;display:flex;align-items:center;justify-content:space-between}
+.footer-name{font-family:var(--font-display);font-size:14px;font-weight:700}
+.footer-note{font-family:var(--font-mono);font-size:11px;color:var(--text3)}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;padding:20px 8vw;display:flex;align-items:center;justify-content:space-between;transition:background 0.3s}
+nav.scrolled{background:rgba(12,12,14,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--font-display);font-size:16px;font-weight:800;color:var(--text);text-decoration:none}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:32px}
+.nav-links a{font-family:var(--font-mono);font-size:11px;color:var(--text2);text-decoration:none;letter-spacing:0.08em;transition:color 0.2s}
+.nav-links a:hover{color:var(--accent)}
+.nav-cta{font-family:var(--font-mono);font-size:11px;color:var(--accent);text-decoration:none;border:1px solid rgba(232,184,75,0.3);padding:8px 16px;border-radius:6px;transition:all 0.2s}
+.nav-cta:hover{background:rgba(232,184,75,0.1)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.6s ease,transform 0.6s ease}
+.reveal.visible{opacity:1;transform:none}
+
+@media(max-width:768px){
+  .stats-bar{grid-template-columns:1fr 1fr;gap:20px;padding:32px 6vw}
+  .stat-item{border-right:none;text-align:left;padding:0}
+  .projects-grid{grid-template-columns:1fr}
+  .project-card.featured{grid-column:1;display:block}
+  .project-visual{display:none}
+  .skills-grid{grid-template-columns:1fr}
+  .exp-item{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .section{padding:60px 6vw}
+  .hero{padding:0 6vw}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">LXY<span>.</span></a>
+  <div class="nav-links">
+    <a href="#projects">项目</a>
+    <a href="#skills">技能</a>
+    <a href="#experience">经历</a>
+  </div>
+  <a href="#contact" class="nav-cta">联系我 ↗</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">AI Tool Developer & Operations Expert</div>
+  <h1 class="hero-name">Lu<br>Xi<span>yang</span></h1>
+  <div class="hero-sub">陆熙阳 · 运营 × AI工具开发</div>
+  <p class="hero-desc">2年即时零售O2O运营经验，管理美团/饿了么96个闪电仓全链路运营。独立开发4套AI运营工具，覆盖竞品监控、活动复盘、选品分析、企业问答全场景，实现运营业务智能化落地。</p>
+  <div class="hero-actions">
+    <a href="#projects" class="btn-primary">查看项目 ↓</a>
+    <a href="https://qq744062898-maker.github.io/123/" target="_blank" class="btn-outline">GitHub Pages ↗</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">96</div>
+    <div class="stat-label">闪电仓管理数量</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4</div>
+    <div class="stat-label">独立开发AI工具</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">10:1</div>
+    <div class="stat-label">活动最高ROI</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">90%+</div>
+    <div class="stat-label">作业效率提升</div>
+  </div>
+</div>
+
+<section class="section" id="projects">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-num">01 / PROJECTS</div>
+      <h2 class="section-title">独立开发项目</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="projects-grid">
+    <!-- Project 1: XHS -->
+    <a href="https://qq744062898-maker.github.io/123/xhs_dashboard.html" target="_blank" class="project-card featured reveal">
+      <div>
+        <div class="project-num">PROJECT 01</div>
+        <div class="project-tag">竞品情报 · 内容运营</div>
+        <h3 class="project-title">小红书竞品分析仪表盘</h3>
+        <p class="project-desc">批量输入笔记URL，系统自动抓取点赞/收藏/评论数据，经DeepSeek大模型生成选题价值、数据解读、借鉴建议三维拆解报告，Chart.js实时渲染可视化图表。将人工30分钟/篇的竞品分析压缩至2分钟/批次。</p>
+        <div class="project-metrics">
+          <div class="metric-item"><div class="metric-val">90%+</div><div class="metric-label">效率提升</div></div>
+          <div class="metric-item"><div class="metric-val">10篇</div><div class="metric-label">批量分析</div></div>
+          <div class="metric-item"><div class="metric-val">3维</div><div class="metric-label">AI拆解</div></div>
+        </div>
+        <div class="project-stack">
+          <span class="stack-tag">Coze Workflow</span>
+          <span class="stack-tag">DeepSeek V3</span>
+          <span class="stack-tag">JavaScript</span>
+          <span class="stack-tag">Chart.js</span>
+          <span class="stack-tag">GitHub Pages</span>
+        </div>
+        <span class="project-link">查看项目 →</span>
+      </div>
+      <div class="project-visual">
+        <div class="project-visual-inner">
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <div style="flex:1;background:rgba(96,165,250,0.15);border-radius:6px;padding:10px;text-align:center">
+              <div style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--blue)">6,547</div>
+              <div style="font-family:var(--font-mono);font-size:8px;color:var(--text3);margin-top:2px">总点赞</div>
+            </div>
+            <div style="flex:1;background:rgba(74,222,128,0.1);border-radius:6px;padding:10px;text-align:center">
+              <div style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--green)">96</div>
+              <div style="font-family:var(--font-mono);font-size:8px;color:var(--text3);margin-top:2px">总评论</div>
+            </div>
+            <div style="flex:1;background:rgba(232,184,75,0.1);border-radius:6px;padding:10px;text-align:center">
+              <div style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--accent)">1,213</div>
+              <div style="font-family:var(--font-mono);font-size:8px;color:var(--text3);margin-top:2px">总收藏</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex:1">
+            <div style="flex:2;background:var(--surface2);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px">
+              <div style="font-family:var(--font-mono);font-size:8px;color:var(--text3)">互动量对比</div>
+              <div class="mock-chart">
+                <div class="mock-col a1"></div>
+                <div class="mock-col a2"></div>
+                <div class="mock-col a3"></div>
+                <div class="mock-col a4"></div>
+                <div class="mock-col a5"></div>
+                <div class="mock-col" style="height:50%"></div>
+              </div>
+            </div>
+            <div style="flex:1;background:var(--surface2);border-radius:6px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+              <div style="font-family:var(--font-mono);font-size:8px;color:var(--text3)">占比分布</div>
+              <div class="mock-donut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Project 2: Review -->
+    <a href="https://qq744062898-maker.github.io/123/activity_review.html" target="_blank" class="project-card reveal">
+      <div class="project-num">PROJECT 02</div>
+      <div class="project-tag">活动运营 · 复盘分析</div>
+      <h3 class="project-title">活动复盘报告生成器</h3>
+      <p class="project-desc">支持粘贴活动总结文字（NLP自动提取GMV/ROI/订单量等数据）或手动填写表单两种模式。AI自动计算达成率，生成含亮点分析、问题归因、改进建议的六章节专业复盘报告。</p>
+      <div class="project-stack">
+        <span class="stack-tag">Coze Workflow</span>
+        <span class="stack-tag">NLP提取</span>
+        <span class="stack-tag">DeepSeek V3</span>
+        <span class="stack-tag">JavaScript</span>
+      </div>
+      <div class="project-metrics">
+        <div class="metric-item"><div class="metric-val">80%</div><div class="metric-label">时间节省</div></div>
+        <div class="metric-item"><div class="metric-val">6章</div><div class="metric-label">报告结构</div></div>
+        <div class="metric-item"><div class="metric-val">2种</div><div class="metric-label">输入模式</div></div>
+      </div>
+      <span class="project-link">查看项目 →</span>
+    </a>
+
+    <!-- Project 3: SKU -->
+    <a href="https://qq744062898-maker.github.io/123/sku_analysis.html" target="_blank" class="project-card reveal">
+      <div class="project-num">PROJECT 03</div>
+      <div class="project-tag">品类运营 · 供应链</div>
+      <h3 class="project-title">商品选品智能分析系统</h3>
+      <p class="project-desc">上传Excel商品数据表，前端解析后传入AI分析引擎，自动识别价格异常、滞销品、库存告急商品，生成供应商利润率排行与选品优化建议报告，含可视化图表。</p>
+      <div class="project-stack">
+        <span class="stack-tag">SheetJS</span>
+        <span class="stack-tag">Coze Workflow</span>
+        <span class="stack-tag">Chart.js</span>
+        <span class="stack-tag">DeepSeek V3</span>
+      </div>
+      <div class="project-metrics">
+        <div class="metric-item"><div class="metric-val">Excel</div><div class="metric-label">文件解析</div></div>
+        <div class="metric-item"><div class="metric-val">5维</div><div class="metric-label">数据分析</div></div>
+        <div class="metric-item"><div class="metric-val">实时</div><div class="metric-label">图表渲染</div></div>
+      </div>
+      <span class="project-link">查看项目 →</span>
+    </a>
+
+    <!-- Project 4: Assistant -->
+    <a href="https://qq744062898-maker.github.io/123/onboarding_assistant.html" target="_blank" class="project-card reveal">
+      <div class="project-num">PROJECT 04</div>
+      <div class="project-tag">企业内部 · 知识问答</div>
+      <h3 class="project-title">新员工智能问答助手</h3>
+      <p class="project-desc">基于Coze Agent+知识库搭建的企业内部问答系统，上传员工手册后自动建立RAG知识检索，新员工可自然语言询问入职流程、薪资福利、请假制度等问题，实时打字机效果输出。</p>
+      <div class="project-stack">
+        <span class="stack-tag">Coze Agent</span>
+        <span class="stack-tag">知识库RAG</span>
+        <span class="stack-tag">DeepSeek V3</span>
+        <span class="stack-tag">流式输出</span>
+      </div>
+      <div class="project-metrics">
+        <div class="metric-item"><div class="metric-val">RAG</div><div class="metric-label">知识检索</div></div>
+        <div class="metric-item"><div class="metric-val">4类</div><div class="metric-label">覆盖场景</div></div>
+        <div class="metric-item"><div class="metric-val">多轮</div><div class="metric-label">对话记忆</div></div>
+      </div>
+      <span class="project-link">查看项目 →</span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="skills" style="border-top:1px solid var(--border)">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-num">02 / SKILLS</div>
+      <h2 class="section-title">技能矩阵</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid reveal">
+    <div class="skill-card">
+      <div class="skill-icon ops">&#128200;</div>
+      <div class="skill-name">运营能力</div>
+      <ul class="skill-list">
+        <li>即时零售O2O全链路运营</li>
+        <li>SKU生命周期管理</li>
+        <li>活动策划与ROI管理</li>
+        <li>数据分析与指标拆解</li>
+        <li>供应链协同与履约管理</li>
+        <li>平台权重优化（美团/饿了么）</li>
+      </ul>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon dev">&#128187;</div>
+      <div class="skill-name">工具开发</div>
+      <ul class="skill-list">
+        <li>Coze工作流编排（循环/条件/代码节点）</li>
+        <li>大模型Prompt工程</li>
+        <li>Coze Agent + 知识库搭建</li>
+        <li>JavaScript / HTML / CSS</li>
+        <li>API集成与调试</li>
+        <li>GitHub Pages部署</li>
+      </ul>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon ai">&#129504;</div>
+      <div class="skill-name">AI应用</div>
+      <ul class="skill-list">
+        <li>DeepSeek / Kimi / 豆包调用</li>
+        <li>RAG知识库构建</li>
+        <li>NLP非结构化数据提取</li>
+        <li>Chart.js数据可视化</li>
+        <li>Excel文件解析（SheetJS）</li>
+        <li>流式输出与打字机效果</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="experience" style="border-top:1px solid var(--border)">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-num">03 / EXPERIENCE</div>
+      <h2 class="section-title">工作经历</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+  <div class="exp-list">
+    <div class="exp-item reveal">
+      <div class="exp-period">2023 — 2025</div>
+      <div>
+        <div class="exp-role">即时零售运营专员</div>
+        <div class="exp-company">乐够汪科技 · 上海</div>
+        <p class="exp-desc">负责美团/饿了么平台共96个闪电仓全链路运营管理，涵盖SKU选品与生命周期管理、促销活动策划执行、平台数据分析及供应链协同。通过精细化运营实现转化率提升约15%、月订单量增长约18%、销售额增长约15%，活动ROI最高达10:1。</p>
+        <div class="exp-tags">
+          <span class="exp-tag">即时零售</span>
+          <span class="exp-tag">闪电仓运营</span>
+          <span class="exp-tag">SKU管理</span>
+          <span class="exp-tag">活动策划</span>
+          <span class="exp-tag">数据分析</span>
+          <span class="exp-tag">供应链协同</span>
+        </div>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-period">2025 — 至今</div>
+      <div>
+        <div class="exp-role">独立AI工具开发者</div>
+        <div class="exp-company">个人项目</div>
+        <p class="exp-desc">结合运营实战经验，独立设计并开发4套AI驱动的运营效率工具，覆盖竞品监控、活动复盘、选品分析、企业问答全场景。基于Coze工作流+大模型+前端可视化实现端到端自动化，累计替代人工重复作业显著提升效率。</p>
+        <div class="exp-tags">
+          <span class="exp-tag">Coze Workflow</span>
+          <span class="exp-tag">DeepSeek</span>
+          <span class="exp-tag">前端开发</span>
+          <span class="exp-tag">AI产品设计</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <div class="cta-bg"></div>
+  <div class="reveal">
+    <div class="cta-title">一起把<span>AI</span><br>用到业务里</div>
+    <p class="cta-sub">求职方向：AI+运营 / AI产品 / 业务分析<br>有运营实战背景，能独立落地AI工具</p>
+    <div class="cta-links">
+      <a href="https://qq744062898-maker.github.io/123/" target="_blank" class="btn-primary">查看所有项目 ↗</a>
+      <a href="https://github.com/qq744062898-maker" target="_blank" class="btn-outline">GitHub ↗</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-name">Lu Xiyang · 陆熙阳</div>
+  <div class="footer-note">Built with Coze + DeepSeek + Vanilla JS · 2026</div>
+</footer>
+
+<script>
+// Nav scroll
+window.addEventListener('scroll', function(){
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// Scroll reveal
+var observer = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){ e.target.classList.add('visible'); }
+  });
+},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
+
+document.querySelectorAll('.reveal').forEach(function(el){ observer.observe(el); });
+</script>
+</body>
+</html>
