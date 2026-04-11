@@ -716,7 +716,7 @@ input[type=file] { display: none; }
     <div class="config-bar" style="margin-top:20px">
       <div class="field-group">
         <label>Dify Workflow API URL</label>
-        <input type="text" id="apiUrl" placeholder="http://localhost/v1/workflows/run" value="https://api.dify.ai/v1/workflows/run">
+        <input type="text" id="apiUrl" placeholder="http://localhost/v1/workflows/run" value="https://wild-surf-ba52.qq744062898.workers.dev/v1/workflows/run">
       </div>
       <div class="field-group">
         <label>API Token</label>
@@ -1045,7 +1045,7 @@ async function sendMessage() {
     const CHAT_TOKEN = 'app-8zEHcUIWhss8fQHeTCfwDOLQ';
     const fullQuestion = `以下是HR分析报告摘要：\n${reportText.slice(0, 4000)}\n\n用户问题：${text}`;
 
-    const res = await fetch('https://api.dify.ai/v1/chat-messages', {
+    const res = await fetch('https://wild-surf-ba52.qq744062898.workers.dev/v1/chat-messages', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + CHAT_TOKEN,
