@@ -943,6 +943,34 @@ async function startAnalysis() {
       throw new Error(`API错误 ${res.status}: ${errText}`);
     }
 
+    // 检查Content-Type
+    const contentType = res.headers.get('content-type') || '';
+    
+    // 如果不是streaming，尝试按JSON处理
+    if (!contentType.includes('stream') && !contentType.includes('event-stream')) {
+      const data = await res.json();
+      let report = '';
+      if (data.data && data.data.outputs) {
+        const outputs = data.data.outputs;
+        report = outputs.final_report || outputs.text || outputs.result || JSON.stringify(outputs);
+      } else if (data.outputs) {
+        report = data.outputs.final_report || data.outputs.text || JSON.stringify(data.outputs);
+      } else if (data.answer) {
+        report = data.answer;
+      } else {
+        report = JSON.stringify(data, null, 2);
+      }
+      if (!report) throw new Error('未能获取报告内容');
+      reportText = report;
+      setStage(1, 'done', '✓ 完成');
+      setStage(2, 'done', '✓ 完成');
+      setStage(3, 'done', '✓ 完成');
+      document.getElementById('step4').classList.add('active-step');
+      showReport(report);
+      cleanup();
+      return;
+    }
+
     // 处理streaming响应
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
