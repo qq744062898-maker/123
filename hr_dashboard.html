@@ -716,11 +716,11 @@ input[type=file] { display: none; }
     <div class="config-bar" style="margin-top:20px">
       <div class="field-group">
         <label>Dify Workflow API URL</label>
-        <input type="text" id="apiUrl" placeholder="http://localhost/v1/workflows/run" value="http://localhost/v1/workflows/run">
+        <input type="text" id="apiUrl" placeholder="http://localhost/v1/workflows/run" value="https://api.dify.ai/v1/workflows/run">
       </div>
       <div class="field-group">
         <label>API Token</label>
-        <input type="password" id="apiToken" placeholder="app-xxxxxxxxxxxxxxxx" value="app-OVmKX2XAyhF1FDVCPgeafkjU">
+        <input type="password" id="apiToken" placeholder="app-xxxxxxxxxxxxxxxx" value="app-qBbJ78wIOtJclsOGT9KZBiJ4">
       </div>
     </div>
 
@@ -1042,31 +1042,34 @@ async function sendMessage() {
   document.getElementById('btnSend').disabled = true;
 
   try {
-    // 构建带报告上下文的提示词
-    const systemPrompt = `你是一位专业的HR数据分析师。以下是已生成的HR分析报告，请基于报告内容回答用户的问题，给出具体数字和可操作建议。\n\n报告内容：\n${reportText.slice(0, 6000)}`;
+    const CHAT_TOKEN = 'app-8zEHcUIWhss8fQHeTCfwDOLQ';
+    const fullQuestion = `以下是HR分析报告摘要：\n${reportText.slice(0, 4000)}\n\n用户问题：${text}`;
 
-    const messages = [
-      { role: 'user', content: systemPrompt + '\n\n用户问题：' + text }
-    ];
-
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch('https://api.dify.ai/v1/chat-messages', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Authorization': 'Bearer ' + CHAT_TOKEN,
+        'Content-Type': 'application/json'
+      },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        messages
+        inputs: {},
+        query: fullQuestion,
+        response_mode: 'blocking',
+        conversation_id: window._chatConvId || '',
+        user: 'hr_user'
       })
     });
 
     const data = await res.json();
-    const reply = data.content?.[0]?.text || '抱歉，无法获取回复';
+    const reply = data.answer || '抱歉，无法获取回复';
+    if (data.conversation_id) window._chatConvId = data.conversation_id;
 
     updateMsg(aiId, reply);
     chatHistory.push({ role: 'assistant', content: reply });
 
   } catch(err) {
     updateMsg(aiId, '❌ 请求失败：' + err.message);
+  }
   }
 
   document.getElementById('btnSend').disabled = false;
