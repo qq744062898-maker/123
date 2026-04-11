@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品选品智能分析系统</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f2ed;--surface:#fff;--surface2:#ece9e2;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.15);
+  --text:#1a1814;--text2:#6b6560;--text3:#9e9890;
+  --accent:#2563eb;--accent-bg:#eff6ff;
+  --green:#16a34a;--green-bg:#f0fdf4;
+  --amber:#d97706;--amber-bg:#fffbeb;
+  --red:#dc2626;--red-bg:#fef2f2;
+  --font-display:'Noto Serif SC',serif;
+  --font-body:'Outfit',sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh}
+
+header{background:var(--text);padding:14px 0;position:sticky;top:0;z-index:50}
+.header-inner{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:32px;height:32px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.logo-text{font-family:var(--font-display);font-size:15px;color:#fff;font-weight:600}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.4);font-family:var(--font-mono);letter-spacing:0.08em}
+.header-badge{font-size:10px;color:rgba(255,255,255,0.35);font-family:var(--font-mono);border:1px solid rgba(255,255,255,0.1);padding:3px 10px;border-radius:20px}
+
+main{max-width:1200px;margin:0 auto;padding:32px 24px 80px}
+
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.page-title{font-family:var(--font-display);font-size:24px;font-weight:700}
+.page-sub{font-size:13px;color:var(--text2);margin-top:2px}
+
+.config-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:20px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.config-field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:200px}
+.config-label{font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase}
+input[type="text"],input[type="password"]{background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-mono);font-size:12px;padding:9px 12px;width:100%;outline:none;transition:border-color 0.2s}
+input:focus{border-color:var(--accent)}
+
+.upload-zone{background:var(--surface);border:2px dashed var(--border2);border-radius:12px;padding:40px 24px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:20px}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accent-bg)}
+.upload-zone.has-file{border-style:solid;border-color:var(--green);background:var(--green-bg)}
+.upload-icon{width:48px;height:48px;background:var(--surface2);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.upload-title{font-size:15px;font-weight:500;margin-bottom:4px}
+.upload-sub{font-size:12px;color:var(--text2)}
+.upload-file-name{font-size:13px;color:var(--green);font-family:var(--font-mono);margin-top:8px;font-weight:500}
+
+.btn-analyze{background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:var(--font-body);font-size:14px;font-weight:600;padding:12px 28px;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:8px;width:100%}
+.btn-analyze:hover{background:#1d4ed8}
+.btn-analyze:disabled{opacity:0.4;cursor:not-allowed}
+.btn-sample{background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:var(--font-body);font-size:13px;padding:9px 16px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.btn-sample:hover{border-color:var(--accent);color:var(--accent)}
+
+.loading{display:none;align-items:center;justify-content:center;gap:10px;padding:16px;font-size:13px;color:var(--text2);font-family:var(--font-mono)}
+.spinner{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-msg{display:none;background:#fef2f2;border:1px solid rgba(220,38,38,0.2);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--red);font-family:var(--font-mono);margin-top:12px}
+
+#dashboard{display:none}
+
+.metrics-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;overflow:hidden}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.metric-card.blue::before{background:var(--accent)}
+.metric-card.green::before{background:var(--green)}
+.metric-card.amber::before{background:var(--amber)}
+.metric-card.red::before{background:var(--red)}
+.metric-card.purple::before{background:#7c3aed}
+.metric-label{font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px}
+.metric-val{font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:4px;font-family:var(--font-mono)}
+
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13px;font-weight:500;color:var(--text)}
+.card-body{padding:16px 20px}
+
+.chart-wrap{position:relative;width:100%;height:220px}
+
+.sku-table{width:100%;border-collapse:collapse;font-size:12px}
+.sku-table th{text-align:left;padding:8px 12px;font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase;border-bottom:1px solid var(--border);font-weight:400}
+.sku-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.sku-table tr:last-child td{border-bottom:none}
+.sku-table tr:hover td{background:var(--bg)}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-family:var(--font-mono)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-amber{background:var(--amber-bg);color:var(--amber)}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-blue{background:var(--accent-bg);color:var(--accent)}
+
+.report-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.report-header{background:var(--text);padding:20px 24px;display:flex;align-items:center;justify-content:space-between}
+.report-title{font-family:var(--font-display);font-size:16px;color:#fff;font-weight:600}
+.report-body{padding:24px}
+.report-section{margin-bottom:20px}
+.section-heading{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;padding-left:10px;border-left:3px solid var(--accent)}
+.section-content{font-size:13px;line-height:1.9;color:var(--text2);white-space:pre-wrap}
+.btn-copy{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-family:var(--font-body);font-size:12px;padding:7px 14px;cursor:pointer;transition:all 0.2s}
+.btn-copy:hover{border-color:var(--border2);color:var(--text)}
+.btn-copy.copied{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.raw-report{display:none}
+
+.section-label{font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+@media(max-width:900px){.metrics-grid{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 12V6l6-4 6 4v6" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 12V9h4v3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">选品智能分析</div>
+        <div class="logo-sub">SKU Intelligence System</div>
+      </div>
+    </div>
+    <div class="header-badge">Powered by DeepSeek · Coze</div>
+  </div>
+</header>
+
+<main>
+  <div class="top-bar">
+    <div>
+      <div class="page-title">商品选品智能分析系统</div>
+      <div class="page-sub">上传商品数据表，AI 自动识别异常、生成选品优化建议</div>
+    </div>
+  </div>
+
+  <div class="config-bar">
+    <div class="config-field" style="max-width:320px">
+      <label class="config-label">API Token *</label>
+      <input type="password" id="apiToken" placeholder="pat_xxxxxxxxxxxxxxxx"/>
+    </div>
+    <div class="config-field" style="max-width:260px">
+      <label class="config-label">Workflow ID</label>
+      <input type="text" id="workflowId" value="7627448238031552554"/>
+    </div>
+    <button class="btn-sample" onclick="loadSample()">载入示例数据</button>
+  </div>
+
+  <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="onDrag(event)" ondragleave="offDrag()" ondrop="onDrop(event)">
+    <div class="upload-icon" id="uploadIcon">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <path d="M11 14V4M7 8l4-4 4 4" stroke="#9e9890" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3 16v1a2 2 0 002 2h12a2 2 0 002-2v-1" stroke="#9e9890" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="upload-title" id="uploadTitle">点击或拖拽上传商品数据表</div>
+    <div class="upload-sub">支持 .xlsx / .xls / .csv 格式，第一行为表头</div>
+    <div class="upload-file-name" id="uploadFileName"></div>
+  </div>
+  <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="onFileSelect(event)"/>
+
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:20px">
+    <button class="btn-analyze" id="analyzeBtn" onclick="analyze()" style="max-width:200px">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      开始分析
+    </button>
+    <div class="loading" id="loadingEl">
+      <div class="spinner"></div>
+      <span>AI 正在分析商品数据...</span>
+    </div>
+  </div>
+  <div class="error-msg" id="errorEl"></div>
+
+  <div id="dashboard">
+    <div class="section-label">数据概览</div>
+    <div class="metrics-grid">
+      <div class="metric-card blue">
+        <div class="metric-label">总 SKU 数</div>
+        <div class="metric-val" id="mTotal">—</div>
+        <div class="metric-sub" id="mCat">—</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">平均利润率</div>
+        <div class="metric-val" id="mProfit">—</div>
+        <div class="metric-sub" id="mProfitSub">—</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">库存告急</div>
+        <div class="metric-val" id="mUrgent">—</div>
+        <div class="metric-sub">需立即补货</div>
+      </div>
+      <div class="metric-card red">
+        <div class="metric-label">滞销商品</div>
+        <div class="metric-val" id="mSlow">—</div>
+        <div class="metric-sub">需处置</div>
+      </div>
+      <div class="metric-card purple">
+        <div class="metric-label">供应商数</div>
+        <div class="metric-val" id="mSupplier">—</div>
+        <div class="metric-sub" id="mSupplierSub">—</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><span class="card-title">品类利润率分布</span></div>
+        <div class="card-body"><div class="chart-wrap"><canvas id="profitChart" role="img" aria-label="品类利润率柱状图">品类利润率图</canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">供应商 SKU 数量</span></div>
+        <div class="card-body"><div class="chart-wrap"><canvas id="supplierChart" role="img" aria-label="供应商SKU数量图">供应商分布图</canvas></div></div>
+      </div>
+    </div>
+
+    <div class="section-label">异常商品明细</div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header"><span class="card-title">库存告急 & 滞销商品</span></div>
+      <div class="card-body" style="padding:0">
+        <table class="sku-table">
+          <thead>
+            <tr>
+              <th>商品名称</th>
+              <th>品类</th>
+              <th>利润率</th>
+              <th>近30天销量</th>
+              <th>当前库存</th>
+              <th>周转天数</th>
+              <th>供应商</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="alertTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-label">利润率排行</div>
+    <div class="two-col" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Top 5 高利润商品</span></div>
+        <div class="card-body" style="padding:0">
+          <table class="sku-table">
+            <thead><tr><th>商品名称</th><th>利润率</th><th>供应商</th></tr></thead>
+            <tbody id="topProfitTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Top 5 低利润商品</span></div>
+        <div class="card-body" style="padding:0">
+          <table class="sku-table">
+            <thead><tr><th>商品名称</th><th>利润率</th><th>供应商</th></tr></thead>
+            <tbody id="lowProfitTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">AI 选品优化报告</div>
+    <div class="report-card">
+      <div class="report-header">
+        <span class="report-title">即时零售选品优化分析报告</span>
+        <button class="btn-copy" id="copyBtn" onclick="copyReport()">复制报告</button>
+      </div>
+      <div class="report-body" id="reportBody"></div>
+    </div>
+    <div class="raw-report" id="rawReport"></div>
+  </div>
+</main>
+
+<script>
+let skuData = [];
+let profitChart = null, supplierChart = null;
+
+// File handling
+function onDrag(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('drag'); }
+function offDrag() { document.getElementById('uploadZone').classList.remove('drag'); }
+function onDrop(e) {
+  e.preventDefault(); offDrag();
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+}
+function onFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      skuData = XLSX.utils.sheet_to_json(ws);
+      if (!skuData.length) { showError('文件为空或格式不正确'); return; }
+      const zone = document.getElementById('uploadZone');
+      zone.classList.add('has-file');
+      document.getElementById('uploadTitle').textContent = `已加载 ${skuData.length} 条商品数据`;
+      document.getElementById('uploadFileName').textContent = file.name;
+    } catch(err) { showError('文件解析失败：' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function loadSample() {
+  skuData = [
+    {SKU编号:'SKU001',商品名称:'蒙牛纯牛奶250ml×12',品类:'零食饮料',供应商:'品牌直营',进货价:28,售价:35.9,利润率:22,近30天销量:450,当前库存:1200,库存周转天数:80,上架日期:'2026-01-10',商品状态:'正常'},
+    {SKU编号:'SKU002',商品名称:'海天酱油500ml',品类:'日用百货',供应商:'优鲜供应链',进货价:6.5,售价:9.9,利润率:34,近30天销量:380,当前库存:890,库存周转天数:70,上架日期:'2026-01-15',商品状态:'正常'},
+    {SKU编号:'SKU003',商品名称:'农夫山泉550ml×24',品类:'酒水饮品',供应商:'品牌直营',进货价:18,售价:24.9,利润率:28,近30天销量:620,当前库存:2100,库存周转天数:102,上架日期:'2026-02-01',商品状态:'正常'},
+    {SKU编号:'SKU004',商品名称:'散装草莓500g',品类:'生鲜果蔬',供应商:'本地直供',进货价:8,售价:16.9,利润率:53,近30天销量:85,当前库存:45,库存周转天数:16,上架日期:'2026-04-08',商品状态:'库存告急'},
+    {SKU编号:'SKU005',商品名称:'卫龙辣条大礼包',品类:'零食饮料',供应商:'区域经销商',进货价:18,售价:25.9,利润率:31,近30天销量:290,当前库存:670,库存周转天数:69,上架日期:'2026-02-20',商品状态:'正常'},
+    {SKU编号:'SKU007',商品名称:'进口车厘子500g',品类:'生鲜果蔬',供应商:'快达物流',进货价:35,售价:45.9,利润率:24,近30天销量:12,当前库存:380,库存周转天数:950,上架日期:'2026-03-01',商品状态:'滞销'},
+    {SKU编号:'SKU010',商品名称:'好丽友派12枚',品类:'零食饮料',供应商:'区域经销商',进货价:12.5,售价:16.9,利润率:26,近30天销量:340,当前库存:780,库存周转天数:69,上架日期:'2026-01-25',商品状态:'正常'},
+    {SKU编号:'SKU011',商品名称:'有机黄瓜1kg',品类:'生鲜果蔬',供应商:'本地直供',进货价:4.5,售价:8.9,利润率:49,近30天销量:110,当前库存:28,库存周转天数:8,上架日期:'2026-04-09',商品状态:'库存告急'},
+    {SKU编号:'SKU013',商品名称:'进口威士忌700ml',品类:'酒水饮品',供应商:'快达物流',进货价:120,售价:138,利润率:13,近30天销量:8,当前库存:240,库存周转天数:900,上架日期:'2026-01-05',商品状态:'滞销'},
+    {SKU编号:'SKU016',商品名称:'进口榴莲400g',品类:'生鲜果蔬',供应商:'快达物流',进货价:38,售价:42,利润率:10,近30天销量:5,当前库存:420,库存周转天数:2520,上架日期:'2026-03-15',商品状态:'滞销'},
+    {SKU编号:'SKU019',商品名称:'竹炭牙刷4支装',品类:'个护美妆',供应商:'优鲜供应链',进货价:8.5,售价:12.9,利润率:34,近30天销量:75,当前库存:560,库存周转天数:224,上架日期:'2026-01-30',商品状态:'正常'},
+    {SKU编号:'SKU020',商品名称:'散装蓝莓200g',品类:'生鲜果蔬',供应商:'本地直供',进货价:12,售价:22.9,利润率:48,近30天销量:65,当前库存:18,库存周转天数:8,上架日期:'2026-04-10',商品状态:'库存告急'},
+    {SKU编号:'SKU022',商品名称:'进口橄榄油500ml',品类:'日用百货',供应商:'快达物流',进货价:45,售价:52,利润率:13,近30天销量:18,当前库存:310,库存周转天数:517,上架日期:'2026-02-01',商品状态:'滞销'},
+    {SKU编号:'SKU023',商品名称:'纸抽3层×3包',品类:'日用百货',供应商:'优鲜供应链',进货价:5.5,售价:7.9,利润率:30,近30天销量:420,当前库存:980,库存周转天数:70,上架日期:'2026-01-15',商品状态:'正常'},
+    {SKU编号:'SKU025',商品名称:'欧莱雅面霜50ml',品类:'个护美妆',供应商:'品牌直营',进货价:58,售价:79.9,利润率:27,近30天销量:35,当前库存:145,库存周转天数:124,上架日期:'2026-02-10',商品状态:'正常'},
+  ];
+  const zone = document.getElementById('uploadZone');
+  zone.classList.add('has-file');
+  document.getElementById('uploadTitle').textContent = `已加载 ${skuData.length} 条示例商品数据`;
+  document.getElementById('uploadFileName').textContent = 'sample_sku_data.xlsx（示例）';
+}
+
+async function analyze() {
+  const token = document.getElementById('apiToken').value.trim();
+  const workflowId = document.getElementById('workflowId').value.trim();
+  if (!token) { showError('请填写 API Token'); return; }
+  if (!skuData.length) { showError('请先上传商品数据或载入示例'); return; }
+
+  setLoading(true); hideError();
+  renderLocalCharts(skuData);
+
+  try {
+    const res = await fetch('https://api.coze.cn/v1/workflow/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ workflow_id: workflowId, parameters: { sku_data: JSON.stringify(skuData) } })
+    });
+    const json = await res.json();
+    if (json.code !== 0) throw new Error(json.msg || '调用失败');
+    const data = typeof json.data === 'string' ? JSON.parse(json.data) : json.data;
+    const reportText = data.output || '';
+    if (!reportText) throw new Error('未收到分析报告');
+    document.getElementById('rawReport').textContent = reportText;
+    renderReport(reportText);
+  } catch(err) {
+    showError(err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function renderLocalCharts(data) {
+  // Metrics
+  const total = data.length;
+  const avgProfit = Math.round(data.reduce((s,r) => s+(Number(r.利润率)||0), 0) / total * 10) / 10;
+  const urgent = data.filter(r => r.商品状态 === '库存告急').length;
+  const slow = data.filter(r => r.商品状态 === '滞销').length;
+  const suppliers = [...new Set(data.map(r => r.供应商))];
+  const cats = [...new Set(data.map(r => r.品类))];
+
+  document.getElementById('mTotal').textContent = total;
+  document.getElementById('mCat').textContent = `${cats.length} 个品类`;
+  document.getElementById('mProfit').textContent = avgProfit + '%';
+  document.getElementById('mProfitSub').textContent = avgProfit >= 30 ? '健康水平' : '偏低，需优化';
+  document.getElementById('mUrgent').textContent = urgent;
+  document.getElementById('mSlow').textContent = slow;
+  document.getElementById('mSupplier').textContent = suppliers.length;
+  document.getElementById('mSupplierSub').textContent = `管理 ${total} 个 SKU`;
+
+  // Alert table
+  const alerts = data.filter(r => r.商品状态 !== '正常').sort((a,b) => {
+    const order = {'库存告急':0,'滞销':1};
+    return (order[a.商品状态]||2) - (order[b.商品状态]||2);
+  });
+  document.getElementById('alertTable').innerHTML = alerts.map(r => {
+    const badgeClass = r.商品状态 === '库存告急' ? 'badge-amber' : 'badge-red';
+    return `<tr>
+      <td style="font-weight:500">${r.商品名称}</td>
+      <td>${r.品类}</td>
+      <td style="font-family:var(--font-mono)">${r.利润率}%</td>
+      <td style="font-family:var(--font-mono)">${r.近30天销量}件</td>
+      <td style="font-family:var(--font-mono)">${r.当前库存}件</td>
+      <td style="font-family:var(--font-mono);color:${r.库存周转天数>100?'var(--red)':'var(--amber)'}">${r.库存周转天数}天</td>
+      <td>${r.供应商}</td>
+      <td><span class="badge ${badgeClass}">${r.商品状态}</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:20px">无异常商品</td></tr>';
+
+  // Profit tables
+  const sorted = [...data].sort((a,b) => (b.利润率||0)-(a.利润率||0));
+  const fmtRow = (r, cls) => `<tr><td style="font-weight:500">${r.商品名称}</td><td style="font-family:var(--font-mono);color:${cls}">${r.利润率}%</td><td>${r.供应商}</td></tr>`;
+  document.getElementById('topProfitTable').innerHTML = sorted.slice(0,5).map(r => fmtRow(r,'var(--green)')).join('');
+  document.getElementById('lowProfitTable').innerHTML = sorted.slice(-5).reverse().map(r => fmtRow(r,'var(--red)')).join('');
+
+  // Category profit chart
+  const catMap = {};
+  data.forEach(r => {
+    if (!catMap[r.品类]) catMap[r.品类] = [];
+    catMap[r.品类].push(Number(r.利润率)||0);
+  });
+  const catLabels = Object.keys(catMap);
+  const catAvgs = catLabels.map(c => Math.round(catMap[c].reduce((a,b)=>a+b,0)/catMap[c].length*10)/10);
+
+  if (profitChart) profitChart.destroy();
+  profitChart = new Chart(document.getElementById('profitChart'), {
+    type: 'bar',
+    data: { labels: catLabels, datasets: [{ label: '平均利润率', data: catAvgs, backgroundColor: '#2563eb', borderRadius: 4 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#9e9890', font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.04)' } },
+        y: { ticks: { color: '#9e9890', font: { size: 11 }, callback: v => v+'%' }, grid: { color: 'rgba(0,0,0,0.04)' } }
+      }
+    }
+  });
+
+  // Supplier chart
+  const supMap = {};
+  data.forEach(r => { supMap[r.供应商] = (supMap[r.供应商]||0) + 1; });
+  const supLabels = Object.keys(supMap);
+  const supCounts = supLabels.map(s => supMap[s]);
+  const COLORS = ['#2563eb','#16a34a','#d97706','#dc2626','#7c3aed'];
+
+  if (supplierChart) supplierChart.destroy();
+  supplierChart = new Chart(document.getElementById('supplierChart'), {
+    type: 'doughnut',
+    data: { labels: supLabels, datasets: [{ data: supCounts, backgroundColor: COLORS, borderWidth: 0 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '60%',
+      plugins: { legend: { position: 'right', labels: { font: { size: 11 }, color: '#6b6560', boxWidth: 10 } } }
+    }
+  });
+
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+const SECTIONS = ['一、数据概览','二、紧急处理事项','三、滞销品处置建议','四、利润结构优化','五、供应商策略建议','六、综合行动计划'];
+
+function renderReport(text) {
+  const body = document.getElementById('reportBody');
+  body.innerHTML = '';
+  const lines = text.split('\n');
+  let curSection = null, curLines = [];
+
+  const flush = () => {
+    if (!curSection) return;
+    const sec = document.createElement('div');
+    sec.className = 'report-section';
+    const h = document.createElement('div');
+    h.className = 'section-heading';
+    h.textContent = curSection;
+    const c = document.createElement('div');
+    c.className = 'section-content';
+    c.innerHTML = curLines.join('\n')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+      .trim();
+    sec.appendChild(h); sec.appendChild(c); body.appendChild(sec);
+    curLines = [];
+  };
+
+  for (const line of lines) {
+    const clean = line.replace(/^#+\s*/,'');
+    const isH = SECTIONS.some(s => clean.includes(s));
+    if (isH) { flush(); curSection = SECTIONS.find(s => clean.includes(s)); }
+    else if (curSection) curLines.push(line.replace(/^#+\s*/,''));
+  }
+  flush();
+}
+
+function copyReport() {
+  const text = document.getElementById('rawReport').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '已复制 ✓'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制报告'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function setLoading(on) {
+  document.getElementById('loadingEl').style.display = on ? 'flex' : 'none';
+  document.getElementById('analyzeBtn').disabled = on;
+}
+function showError(msg) { const el = document.getElementById('errorEl'); el.textContent = '错误：'+msg; el.style.display='block'; }
+function hideError() { document.getElementById('errorEl').style.display='none'; }
+</script>
+</body>
+</html>
