@@ -68,6 +68,7 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
 .msg-bubble ul,.msg-bubble ol{padding-left:18px;margin:4px 0}
 .msg-bubble li{margin:2px 0}
 .msg-bubble strong{font-weight:600}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 
 .typing{display:flex;gap:4px;padding:12px 14px;background:var(--bot-bg);border-radius:14px;border-bottom-left-radius:4px}
 .typing span{width:7px;height:7px;background:var(--text3);border-radius:50%;animation:bounce 1.2s infinite}
@@ -268,6 +269,19 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
       .replace(/\n/g,'<br>');
   }
 
+  function addStreamMsg(){
+    var w = document.getElementById('welcome');
+    if(w) w.remove();
+    var msgs = document.getElementById('messages');
+    var div = document.createElement('div');
+    div.className = 'msg bot'; div.id = 'streamMsg';
+    var now = new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    div.innerHTML = '<div class="msg-avatar">&#11088;</div><div><div class="msg-bubble" id="streamBubble"></div><div class="msg-time">'+now+'</div></div>';
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return document.getElementById('streamBubble');
+  }
+
   async function sendMsg(){
     var input = document.getElementById('msgInput');
     var text = input.value.trim();
@@ -288,7 +302,7 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
       var body = {
         bot_id: getBotId(),
         user_id: 'user_' + Math.random().toString(36).slice(2,8),
-        stream: false,
+        stream: true,
         auto_save_history: true,
         additional_messages: [{role:'user', content:text, content_type:'text'}]
       };
@@ -299,38 +313,52 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
         headers: {'Content-Type':'application/json','Authorization':'Bearer '+token},
         body: JSON.stringify(body)
       });
-      var json = await res.json();
-      if(json.code !== 0) throw new Error(json.msg || '请求失败，code:'+json.code);
 
-      conversationId = json.data && json.data.conversation_id;
-      var chatId = json.data && json.data.id;
+      if(!res.ok) throw new Error('HTTP ' + res.status);
 
-      var reply = '';
-      for(var i=0; i<40; i++){
-        await new Promise(function(r){ setTimeout(r, 1000); });
-        var sr = await fetch('https://api.coze.cn/v3/chat/retrieve?conversation_id='+conversationId+'&chat_id='+chatId, {
-          headers: {'Authorization':'Bearer '+token}
-        });
-        var sj = await sr.json();
-        var status = sj.data && sj.data.status;
-        if(status === 'completed' || status === 'failed'){
-          var pr = await fetch('https://api.coze.cn/v3/chat/message/list?conversation_id='+conversationId+'&chat_id='+chatId, {
-            headers: {'Authorization':'Bearer '+token}
-          });
-          var pj = await pr.json();
-          if(pj.code === 0){
-            var msgs2 = pj.data || [];
-            var ans = msgs2.find(function(m){ return m.role==='assistant' && m.type==='answer'; })
-              || msgs2.find(function(m){ return m.role==='assistant' && m.content && m.content.length > 5; });
-            if(ans) reply = ans.content;
+      removeTyping();
+      var bubble = addStreamMsg();
+      var fullText = '';
+      var reader = res.body.getReader();
+      var decoder = new TextDecoder();
+      var buf = '';
+
+      while(true){
+        var chunk = await reader.read();
+        if(chunk.done) break;
+        buf += decoder.decode(chunk.value, {stream: true});
+        var lines = buf.split('\n');
+        buf = lines.pop();
+        for(var i=0; i<lines.length; i++){
+          var line = lines[i].trim();
+          if(!line || line === 'data: [DONE]') continue;
+          if(line.startsWith('data:')){
+            try {
+              var data = JSON.parse(line.slice(5).trim());
+              // Extract conversation_id from chat.created event
+              if(data.event === 'conversation.chat.created' && data.data){
+                conversationId = data.data.conversation_id;
+              }
+              // Stream message delta
+              if(data.event === 'conversation.message.delta' && data.data){
+                var delta = data.data;
+                if(delta.role === 'assistant' && delta.type === 'answer' && delta.content){
+                  fullText += delta.content;
+                  bubble.innerHTML = fmt(fullText) + '<span style="display:inline-block;width:2px;height:14px;background:#9ca3af;margin-left:2px;animation:blink 0.8s infinite;vertical-align:middle"></span>';
+                  document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+                }
+              }
+            } catch(e){}
           }
-          break;
         }
       }
-      removeTyping();
-      addMsg('bot', reply || '抱歉，暂时无法获取回复，请稍后重试。');
+      // Remove cursor
+      bubble.innerHTML = fmt(fullText) || '抱歉，暂时无法获取回复，请稍后重试。';
+
     } catch(err){
       removeTyping();
+      var se = document.getElementById('streamMsg');
+      if(se) se.remove();
       showError('错误：' + err.message);
     } finally {
       isLoading = false;
