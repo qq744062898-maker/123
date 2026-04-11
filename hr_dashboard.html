@@ -700,11 +700,11 @@ input[type=file] { display: none; }
       <div class="upload-icon">📊</div>
       <div class="upload-title">拖放Excel文件至此</div>
       <p class="upload-hint">支持 .xlsx / .xls 格式 · 建议包含招聘数据、离职数据、人效数据三张Sheet</p>
-      <label class="btn-upload" for="fileInput">
+      <button class="btn-upload" onclick="event.stopPropagation();document.getElementById('fileInput').click()">
         <span>📂</span> 选择文件
-      </label>
-      <input type="file" id="fileInput" accept=".xlsx,.xls">
+      </button>
     </div>
+    <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none">
 
     <div class="file-selected" id="fileSelected">
       <span>✅</span>
@@ -798,7 +798,7 @@ uploadZone.addEventListener('drop', e => {
   if (file) handleFile(file);
 });
 fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
-uploadZone.addEventListener('click', e => { if (e.target.tagName !== 'LABEL' && e.target.tagName !== 'INPUT') fileInput.click(); });
+uploadZone.addEventListener('click', e => { if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') fileInput.click(); });
 
 function handleFile(file) {
   if (!file.name.match(/\.(xlsx|xls)$/i)) {
