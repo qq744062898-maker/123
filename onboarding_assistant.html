@@ -274,12 +274,13 @@ body{background:var(--bg);font-family:var(--font);height:100vh;display:flex;flex
     if(w) w.remove();
     var msgs = document.getElementById('messages');
     var div = document.createElement('div');
-    div.className = 'msg bot'; div.id = 'streamMsg';
+    div.className = 'msg bot';
+    var uid = 'b' + Date.now();
     var now = new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
-    div.innerHTML = '<div class="msg-avatar">&#11088;</div><div><div class="msg-bubble" id="streamBubble"></div><div class="msg-time">'+now+'</div></div>';
+    div.innerHTML = '<div class="msg-avatar">&#11088;</div><div><div class="msg-bubble" id=''+uid+''></div><div class="msg-time">'+now+'</div></div>';
     msgs.appendChild(div);
     msgs.scrollTop = msgs.scrollHeight;
-    return document.getElementById('streamBubble');
+    return document.getElementById(uid);
   }
 
   function typewriter(bubble, text, onDone){
