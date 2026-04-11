@@ -925,7 +925,7 @@ async function startAnalysis() {
         resign_json: resignText || '无离职数据',
         efficiency_json: effText || '无人效数据'
       },
-      response_mode: 'blocking',
+      response_mode: 'streaming',
       user: 'hr_dashboard_' + Date.now()
     };
 
@@ -943,11 +943,47 @@ async function startAnalysis() {
       throw new Error(`API错误 ${res.status}: ${errText}`);
     }
 
-    const data = await res.json();
-
-    // 提取报告文本
+    // 处理streaming响应
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
     let report = '';
-    if (data.data && data.data.outputs) {
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          try {
+            const json = JSON.parse(line.slice(6));
+            if (json.event === 'workflow_finished') {
+              const outputs = json.data?.outputs;
+              if (outputs) {
+                report = outputs.final_report || outputs.text || outputs.result || JSON.stringify(outputs);
+              }
+            }
+          } catch(e) {}
+        }
+      }
+    }
+
+    if (!report) throw new Error('未能获取报告内容');
+
+    reportText = report;
+    setStage(1, 'done', '✓ 完成');
+    setStage(2, 'done', '✓ 完成');
+    setStage(3, 'done', '✓ 完成');
+    document.getElementById('step4').classList.add('active-step');
+    showReport(report);
+    cleanup();
+    return;
+
+    // 兜底提取（不会执行到这里）
+    let data = {};
+    if (false && data.data && data.data.outputs) {
       const outputs = data.data.outputs;
       report = outputs.final_report || outputs.text || outputs.result || JSON.stringify(outputs, null, 2);
     } else if (data.outputs) {
